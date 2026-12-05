@@ -13,7 +13,7 @@ data Piece = Piece
     , kind :: Kind
     } deriving (Show, Eq)
 
-type Position = (Int, Int)         -- (row, column), ex: 0-7
+type Position = (Int, Int)         -- (linha, coluna), ex: 0-7
 type Board = Map.Map Position Piece
 
 
@@ -22,7 +22,10 @@ data GameState = GameState
     , turn :: Color
     } deriving (Show)
 
-
+data Move = Move
+    { from :: Position
+    , path :: [Position]
+    } deriving (Show, Eq)
 
 data MoveError
     = NoPieceAtSource

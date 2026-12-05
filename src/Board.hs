@@ -5,8 +5,8 @@ module Board
     -- * Geometry
   , inBounds
   , isDarkSquare
-  , opponent
     -- * Queries
+  , opponent
   , pieceAt
   , isEmpty
   , piecesOf
@@ -14,71 +14,72 @@ module Board
     -- * Updates
   , movePiece
   , removePiece
+  , placePiece
   ) where
 
 import qualified Data.Map.Strict as Map
 import Model
 
--- | A board with no pieces.
+-- um tabuleiro vazio (sem peças)
 emptyBoard :: Board
 emptyBoard = Map.empty
 
--- | The other player.
+-- o outro jogador
 opponent :: Color -> Color
 opponent White = Black
 opponent Black = White
 
--- | Is the position inside the 8x8 grid?
+-- dentro do "tabuleiro" (grid de 8x8)
 inBounds :: Position -> Bool
 inBounds (r, c) = r >= 0 && r <= 7 && c >= 0 && c <= 7
 
--- | Pieces only ever stand on dark squares: those where row + col is odd.
+-- peças ocupam apenas as casas escuras, em que linha + coluna é ímpar
 isDarkSquare :: Position -> Bool
 isDarkSquare (r, c) = odd (r + c)
 
--- | Which colour starts on a given row (if any)?
--- Black occupies rows 0-2, White occupies rows 5-7, rows 3-4 are empty.
+-- pretas ocupam as linhas 0, 1 e 2, brancas ocupam as linhas 5, 6 e 7
 startingColor :: Int -> Maybe Color
 startingColor r
   | r <= 2    = Just Black
   | r >= 5    = Just White
   | otherwise = Nothing
 
--- | The standard starting position: 12 men per side on the dark squares.
+-- 12 peças por jogador
 initialBoard :: Board
 initialBoard = Map.fromList
   [ ((r, c), Piece col Man)
   | r <- [0 .. 7]
   , c <- [0 .. 7]
   , isDarkSquare (r, c)
-  , Just col <- [startingColor r]   -- keeps only rows that have a colour
+  , Just col <- [startingColor r]   -- mantem apenas as linhas com peças
   ]
 
--- | What is on this square, if anything?
+-- vê se há uma peça na posição, devolve Nothing se não houver
 pieceAt :: Position -> Board -> Maybe Piece
 pieceAt = Map.lookup
 
--- | Is the square free?
+-- vê se a posição está vazia no tabuleiro
 isEmpty :: Position -> Board -> Bool
 isEmpty pos b = not (Map.member pos b)
 
--- | All pieces of one colour, with their positions.
+-- todas as peças de uma cor no tabuleiro, com a posição
 piecesOf :: Color -> Board -> [(Position, Piece)]
 piecesOf col = Map.toList . Map.filter ((== col) . color)
 
--- | How many pieces does a colour have on the board?
+-- quantas peças tem de uma cor no tabuleiro
 countPieces :: Color -> Board -> Int
 countPieces col = length . piecesOf col
 
--- | Move whatever is on source to destination.
--- Returns 'Nothing' if there is no piece at source.
--- (It does not check game rules, that belongs in the Rules module.)
+-- move de src para dst, devolve Nothing se src estiver vazio
 movePiece :: Position -> Position -> Board -> Maybe Board
 movePiece src dst b = do
   p <- Map.lookup src b
   Just (Map.insert dst p (Map.delete src b))
 
--- | Remove the piece at a position (used for captures).
--- Does nothing if the square is already empty.
+-- remove a peça do tabuleiro, não faz nada se estiver vazio (usado para capturar peças)
 removePiece :: Position -> Board -> Board
 removePiece = Map.delete
+
+-- coloca uma peça no tabuleiro, substituindo qualquer peça existente na posição (usado para promover peças)
+placePiece :: Position -> Piece -> Board -> Board
+placePiece = Map.insert

@@ -1,6 +1,7 @@
 cabal-version:      2.4
 name:               checkers
-version:            0.1.0.0
+version:            0.2.0.0
+synopsis:           Jogo de damas em Haskell (Programação Funcional, PL03 GR09)
 build-type:         Simple
 
 common shared
@@ -11,7 +12,8 @@ common shared
 library
     import:           shared
     hs-source-dirs:   src
-    exposed-modules:  Model
+    exposed-modules:  Model, Board, Rules, TestData
+
 executable checkers
     import:           shared
     hs-source-dirs:   app
