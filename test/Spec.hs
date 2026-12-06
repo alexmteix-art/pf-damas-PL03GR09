@@ -5,6 +5,7 @@ import System.IO (hSetEncoding, stdout, utf8)
 
 import Board
 import Model
+import Render
 import Rules
 import TestData
 
@@ -40,6 +41,12 @@ normalCases =
       case playMoves initialState openingScript of
         Right gs -> countPieces Black (board gs) == 11 && turn gs == Black
         Left _   -> False)
+  , ("render: 9 linhas, 12 peças de cada cor e texto para os erros",
+      let s = renderBoard initialBoard
+      in length (lines s) == 9
+         && length (filter (== 'o') s) == 12
+         && length (filter (== 'x') s) == 12
+         && not (null (renderError MustCapture)))
   ]
 
 edgeCases :: [Test]
